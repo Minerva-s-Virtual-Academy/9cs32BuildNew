@@ -38,7 +38,7 @@
     border-top: 1px solid #edf2f7;
   }
   .concept-item { font-size: 13px; color: #4a5568; }
-  .concept-itemstrong { color: #1a1a1a; font-weight: 600; }
+  .concept-item strong { color: #1a1a1a; font-weight: 600; }
 
   /* Workspace Layout */
   .pseudocode-box {
@@ -249,26 +249,25 @@
 <body>
 <div class="activity" role="main">
   
-  <!-- Newly Added Rich Explanation Top Section -->
   <div class="intro-card">
-    <h1>Converting Algorithms to Flowcharts</h1>
-    <p class="subtitle">Welcome to Week 32. Programmers write pseudocode to establish system logic without worrying about language syntax. However, to communicate that execution logic visually across cross-functional engineering teams, we convert those assignments into standardized ISO flowcharts.</p>
+    <h1>Turning Pseudocode into Flowcharts</h1>
+    <p class="subtitle">Welcome to Week 32! Pseudocode is just a simple way of writing down code instructions using normal English words. But sometimes, it's much easier to see how a program works by looking at a picture. That is why we use <strong>flowcharts</strong>—they turn our code lines into visual steps using different shapes!</p>
     
     <div class="concept-breakdown">
       <div class="concept-item">
-        <span class="concept-itemstrong">Process Mapping:</span> Variables initialization and basic processing routines (<span style="font-family:monospace; font-weight:bold;">SET</span> operations) translate directly into standard square computation blocks.
+        <strong>Process Blocks (Rectangles):</strong> Used whenever the computer needs to do a calculation or save a value into a variable (like a <code>SET</code> command).
       </div>
       <div class="concept-item">
-        <span class="concept-itemstrong">I/O Streams:</span> When data enters or leaves the system scope (<span style="font-family:monospace; font-weight:bold;">PRINT</span> or input queries), the path expands through asymmetrical input/output parallelograms.
+        <strong>Input / Output (Parallelograms):</strong> Slanted boxes used whenever the computer interacts with the outside world, like sending text to the screen (a <code>PRINT</code> command).
       </div>
       <div class="concept-item">
-        <span class="concept-itemstrong">Encapsulation:</span> Every execution route must contain structural start and terminate bounds, mapping safely into isolated terminal ovals.
+        <strong>Start and End (Ovals):</strong> Rounded boxes that mark the exact place where your program kicks off and where it completely stops.
       </div>
     </div>
   </div>
 
   <div class="pseudocode-box">
-    <div class="label">Algorithm Target — Area of a Rectangle</div>
+    <div class="label">Your Target Algorithm — Area of a Rectangle</div>
     <div class="code-line"><span class="ln">1</span><span class="kw">SET</span> <span class="instr">length</span> = 8</div>
     <div class="code-line"><span class="ln">2</span><span class="kw">SET</span> <span class="instr">width</span> = 5</div>
     <div class="code-line"><span class="ln">3</span><span class="kw">SET</span> <span class="instr">area</span> = length * width</div>
@@ -281,7 +280,7 @@
     <div class="palette-panel" id="palette" aria-label="Shape palette">
       <h2>Shape Bank</h2>
       <div id="shapes-container"></div>
-      <button class="ref-btn" onclick="toggleRef()"><i class="ti ti-help-circle"></i> Shape Reference Guide</button>
+      <button class="ref-btn" onclick="toggleRef()"><i class="ti ti-help-circle"></i> Need help? Shape Cheat Sheet</button>
       <div class="ref-box" id="ref-box">
         <div><span class="ref-tag">OVAL</span> Start / End</div>
         <div><span class="ref-tag">RECTANGLE</span> Process (SET)</div>
@@ -291,30 +290,30 @@
     </div>
 
     <div class="canvas-panel">
-      <h2>Your Flowchart Execution Pipeline</h2>
+      <h2>Your Flowchart</h2>
       <div class="progress-row" id="progress-row"></div>
       <div class="drop-zones" id="drop-zones"></div>
-      <button class="check-btn" id="check-btn" onclick="checkAll()"><i class="ti ti-checkbox"></i> Verify Target Logic</button>
-      <button class="reset-btn" onclick="resetAll()">Reset Workspace</button>
+      <button class="check-btn" id="check-btn" onclick="checkAll()"><i class="ti ti-checkbox"></i> Check My Flowchart</button>
+      <button class="reset-btn" onclick="resetAll()">Start Again</button>
     </div>
   </div>
 
   <div class="congrats" id="congrats">
     <div class="tick"><i class="ti ti-circle-check"></i></div>
-    <h2>Pipeline Validation Successful!</h2>
-    <p>Your flowchart structural logic accurately matches the pseudocode schema.<br> 
-    Data processing states map correctly to standard blocks, streaming outputs align to I/O boundaries, and operational nodes start/end inside terminal blocks.</p>
+    <h2>Spot On! Brilliant Job.</h2>
+    <p>Your flowchart matches the algorithm perfectly.<br> 
+    You remembered that every <code>SET</code> line goes inside a rectangle, your <code>PRINT</code> line uses the slanted parallelogram, and the whole thing starts and stops with an oval. Outstanding!</p>
   </div>
 </div>
 
 <script>
 const ZONES = [
-  { id:'z0', correct:'start',   hint:'Every compilation thread demands a terminal start symbol.' },
-  { id:'z1', correct:'p1',       hint:'Line 1 memory allocation (SET length = 8) maps to a processing block.' },
-  { id:'z2', correct:'p2',       hint:'Line 2 data mutation requires a sequential process element.' },
-  { id:'z3', correct:'p3',       hint:'Line 3 arithmetic execution (length * width) is a computed process.' },
-  { id:'z4', correct:'io',       hint:'Line 4 output stream injection requires an asymmetric I/O container.' },
-  { id:'z5', correct:'end',      hint:'Pipelines must hit a logical end state to free hardware space.' },
+  { id:'z0', correct:'start',   hint:'Think about what shape always starts off a program.' },
+  { id:'z1', correct:'p1',       hint:'Line 1 is saving a value using SET. What shape handles actions?' },
+  { id:'z2', correct:'p2',       hint:'Line 2 is another SET line. Drag the matching action block here.' },
+  { id:'z3', correct:'p3',       hint:'Line 3 does a math calculation (length * width). That is a process!' },
+  { id:'z4', correct:'io',       hint:'Line 4 uses PRINT to output an answer onto the screen.' },
+  { id:'z5', correct:'end',      hint:'Don\'t leave the program hanging! What shape brings it to a finish?' },
 ];
 
 const SHAPES = [
@@ -371,7 +370,7 @@ function buildPalette() {
     div.setAttribute('data-type', s.type);
     div.setAttribute('role', 'button');
     div.setAttribute('tabindex', '0');
-    div.setAttribute('aria-label', 'Drag shape text contents: ' + s.lines.join(' '));
+    div.setAttribute('aria-label', 'Drag shape: ' + s.lines.join(' '));
     div.innerHTML = makeSVG(s, 190, 56, 11);
     div.addEventListener('dragstart', e => { dragType = s.type; div.classList.add('dragging'); e.dataTransfer.effectAllowed = 'copy'; });
     div.addEventListener('dragend', () => div.classList.remove('dragging'));
@@ -391,21 +390,21 @@ function buildZones() {
     zone.className = 'drop-zone' + (state.placed[z.id] ? ' filled' : '');
     zone.id = z.id;
     zone.setAttribute('role', 'region');
-    zone.setAttribute('aria-label', 'Flowchart node sequence slot position ' + (i + 1));
+    zone.setAttribute('aria-label', 'Flowchart slot ' + (i + 1));
     if (state.placed[z.id]) {
       const s = SHAPES.find(x => x.type === state.placed[z.id]);
       zone.innerHTML = makeSVG(s, 236, 68, 12);
     } else {
       const inner = document.createElement('div');
       inner.className = 'zone-inner';
-      inner.innerHTML = `<span class="zone-label">Pipeline Node Slot ${i+1}</span><button class="hint-btn" onclick="showHint('${z.id}')">Inspect logic parameters</button>` +
+      inner.innerHTML = `<span class="zone-label">Flowchart Slot ${i+1}</span><button class="hint-btn" onclick="showHint('${z.id}')">Show Hint</button>` +
         (state.hintsShown[z.id] ? `<div class="hint-box">${z.hint}</div>` : '');
       zone.appendChild(inner);
       zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('over'); });
       zone.addEventListener('dragleave', () => zone.classList.remove('over'));
       zone.addEventListener('drop', e => {
         e.preventDefault(); zone.classList.remove('over');
-        if (dragType) { state.placed[z.id] = dragType; dragType = null; buildPalette(); buildZones(); showFeedback('info', 'Node target successfully linked. Complete remaining nodes then verify.'); }
+        if (dragType) { state.placed[z.id] = dragType; dragType = null; buildPalette(); buildZones(); showFeedback('info', 'Shape dropped! Fill all the slots and hit check.'); }
       });
     }
     container.appendChild(zone);
@@ -424,12 +423,12 @@ function updateProgress() {
     const cls = state.placed[ZONES[i].id] ? 'done' : (i === placed ? 'active' : '');
     dots += `<div class="progress-dot ${cls}" title="Slot ${i+1}"></div>`;
   }
-  row.innerHTML = dots + `<span class="score-text">${placed} / ${ZONES.length} nodes bound</span>`;
+  row.innerHTML = dots + `<span class="score-text">${placed} / ${ZONES.length} shapes placed</span>`;
 }
 
 function checkAll() {
   const placed = Object.keys(state.placed).length;
-  if (placed < ZONES.length) { showFeedback('error', `Execution compilation exception: ${ZONES.length - placed} layout slots require linked node modules.`); return; }
+  if (placed < ZONES.length) { showFeedback('error', `Hold on! You have left ${ZONES.length - placed} slot${ZONES.length - placed > 1 ? 's' : ''} empty. Fill them all first.`); return; }
   let wrong = 0, firstHint = '';
   ZONES.forEach(z => {
     const el = document.getElementById(z.id);
@@ -437,11 +436,11 @@ function checkAll() {
     else { el.classList.remove('correct'); el.classList.add('wrong'); wrong++; if (!firstHint) firstHint = z.hint; }
   });
   if (wrong === 0) {
-    showFeedback('success', 'Runtime compilation success. Visual tree perfectly matches execution properties.');
+    showFeedback('success', 'Perfect! Everything works completely right.');
     document.getElementById('congrats').classList.add('show');
     document.getElementById('check-btn').style.display = 'none';
   } else {
-    showFeedback('error', `Logic evaluation mismatch: ${wrong} operational components misplaced. Debug Hint: ${firstHint}`);
+    showFeedback('error', `Ah! You have got ${wrong} shape${wrong > 1 ? 's' : ''} in the wrong order. Hint: ${firstHint}`);
     setTimeout(() => { ZONES.forEach(z => { const el = document.getElementById(z.id); if (el) { el.classList.remove('wrong', 'correct'); } }); }, 2500);
   }
 }
