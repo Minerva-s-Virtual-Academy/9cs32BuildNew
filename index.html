@@ -3,117 +3,142 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Flowcharts from pseudocode</title>
+<title>Flowcharts from Pseudocode - Week 32</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: #f5f5f5;
+    background: #fcfcfc;
     color: #1a1a1a;
     min-height: 100vh;
-    padding: 1.5rem 1rem;
+    padding: 2rem 1rem;
+    line-height: 1.5;
   }
   .activity { max-width: 900px; margin: 0 auto; }
-  h1 { font-size: 22px; font-weight: 500; color: #007BA6; margin-bottom: 0.25rem; }
-  .subtitle { font-size: 14px; color: #555; margin-bottom: 1.25rem; }
+  
+  /* Introduction Header */
+  .intro-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  h1 { font-size: 24px; font-weight: 600; color: #007BA6; margin-bottom: 0.5rem; }
+  .subtitle { font-size: 15px; color: #4a5568; margin-bottom: 1.25rem; }
+  
+  .concept-breakdown {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #edf2f7;
+  }
+  .concept-item { font-size: 13px; color: #4a5568; }
+  .concept-itemstrong { color: #1a1a1a; font-weight: 600; }
 
+  /* Workspace Layout */
   .pseudocode-box {
     background: #1a1a1a;
-    border: 1px solid #333;
+    border: 1px solid #2d3748;
     border-radius: 10px;
-    padding: 1rem 1.25rem;
-    margin-bottom: 1.25rem;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
     font-family: 'Courier New', Courier, monospace;
     font-size: 14px;
-    line-height: 2.1;
+    line-height: 2;
   }
   .pseudocode-box .label {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 11px;
-    color: #888;
-    font-weight: 500;
+    color: #a0aec0;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: .06em;
     margin-bottom: .5rem;
   }
-  .code-line { color: #e8e8e8; }
-  .kw  { color: #C62828; font-weight: 700; }
-  .ln  { color: #555; }
-  .instr { color: #00796B; font-weight: 500; }
+  .code-line { color: #e2e8f0; }
+  .kw  { color: #FC8181; font-weight: 700; }
+  .ln  { color: #718096; margin-right: 0.5rem; }
+  .instr { color: #4FD1C5; font-weight: 500; }
 
   .layout {
     display: grid;
-    grid-template-columns: 200px 1fr;
-    gap: 1rem;
+    grid-template-columns: 240px 1fr;
+    gap: 1.5rem;
   }
-  @media (max-width: 600px) {
+  @media (max-width: 768px) {
     .layout { grid-template-columns: 1fr; }
   }
 
+  /* Shape Bank Panel */
   .palette-panel {
     background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    padding: 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.25rem;
+    height: fit-content;
   }
-  .palette-panel h2 {
+  .palette-panel h2, .canvas-panel h2 {
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     color: #007BA6;
-    margin-bottom: .75rem;
+    margin-bottom: 1rem;
     text-transform: uppercase;
     letter-spacing: .05em;
   }
+  #shapes-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
   .shape-item {
-    margin-bottom: .6rem;
     cursor: grab;
     user-select: none;
     display: flex;
     flex-direction: column;
     align-items: center;
+    transition: transform 0.1s;
   }
+  .shape-item:hover { transform: translateY(-1px); }
   .shape-item:active { cursor: grabbing; }
   .shape-item.dragging { opacity: .35; }
 
+  /* Canvas Panel */
   .canvas-panel {
     background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    padding: 1rem;
-    min-height: 540px;
-  }
-  .canvas-panel h2 {
-    font-size: 13px;
-    font-weight: 500;
-    color: #007BA6;
-    margin-bottom: .75rem;
-    text-transform: uppercase;
-    letter-spacing: .05em;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.25rem;
+    min-height: 580px;
   }
 
   .drop-zones { display: flex; flex-direction: column; align-items: center; }
   .drop-zone {
-    width: 220px;
-    height: 68px;
-    border: 2px dashed #aaa;
+    width: 240px;
+    height: 72px;
+    border: 2px dashed #cbd5e0;
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: border-color .2s, background .2s;
+    transition: all .2s;
     flex-shrink: 0;
+    background: #f7fafc;
   }
-  .drop-zone.over    { border-color: #007BA6; background: rgba(0,123,166,.08); }
-  .drop-zone.correct { border-color: #00796B; background: rgba(0,121,107,.06); border-style: solid; }
-  .drop-zone.wrong   { border-color: #C62828; background: rgba(198,40,40,.06); border-style: solid; animation: shake .3s; }
-  .drop-zone.filled  { border-style: solid; border-color: #ddd; }
+  .drop-zone.over    { border-color: #007BA6; background: rgba(0,123,166,.05); }
+  .drop-zone.correct { border-color: #319795; background: rgba(49,151,149,.06); border-style: solid; }
+  .drop-zone.wrong   { border-color: #E53E3E; background: rgba(229,62,62,.06); border-style: solid; animation: shake .3s; }
+  .drop-zone.filled  { border-style: solid; border-color: #e2e8f0; background: #fff; }
 
-  .zone-inner { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .zone-label { font-size: 11px; color: #888; }
+  .zone-inner { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+  .zone-label { font-size: 11px; color: #718096; font-weight: 500; }
 
-  .connector       { width: 2px; height: 20px; background: #007BA6; margin: 0 auto; opacity: .4; flex-shrink: 0; }
-  .connector-arrow { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #007BA6; margin: 0 auto; opacity: .4; flex-shrink: 0; }
+  .connector       { width: 2px; height: 16px; background: #007BA6; margin: 0 auto; opacity: .4; flex-shrink: 0; }
+  .connector-arrow { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid #007BA6; margin: 0 auto; opacity: .4; flex-shrink: 0; }
 
   .hint-btn {
     font-size: 11px;
@@ -123,71 +148,74 @@
     border: none;
     text-decoration: underline;
     font-family: inherit;
-    padding: 0;
   }
   .hint-box {
-    background: rgba(0,123,166,.08);
-    border: 1px solid rgba(0,123,166,.3);
+    background: #ebf8fa;
+    border: 1px solid rgba(0,123,166,.2);
     border-radius: 6px;
-    padding: .4rem .6rem;
+    padding: .5rem;
     font-size: 11px;
-    color: #1a1a1a;
+    color: #2d3748;
     margin-top: .25rem;
-    line-height: 1.5;
-    max-width: 180px;
+    line-height: 1.4;
+    max-width: 210px;
     text-align: center;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
   }
 
+  /* Control System UI */
   .feedback-bar {
     border-radius: 8px;
-    padding: .65rem 1rem;
+    padding: .75rem 1rem;
     font-size: 13px;
-    margin-bottom: .75rem;
+    margin-bottom: 1rem;
     line-height: 1.5;
     display: none;
   }
   .feedback-bar.show    { display: block; }
-  .feedback-bar.success { background: rgba(0,121,107,.1);  border: 1px solid rgba(0,121,107,.4);  color: #00574d; }
-  .feedback-bar.error   { background: rgba(198,40,40,.08); border: 1px solid rgba(198,40,40,.3);  color: #8b1c1c; }
-  .feedback-bar.info    { background: rgba(0,123,166,.08); border: 1px solid rgba(0,123,166,.3);  color: #005f82; }
+  .feedback-bar.success { background: #e6fffa; border: 1px solid #b2f5ea; color: #234e52; }
+  .feedback-bar.error   { background: #fff5f5; border: 1px solid #fed7d7; color: #742a2a; }
+  .feedback-bar.info    { background: #ebf8fa; border: 1px solid #bee3f8; color: #2c5282; }
 
   .check-btn {
     width: 100%;
-    padding: .6rem;
-    background: transparent;
-    border: 1px solid #ccc;
+    padding: .75rem;
+    background: #007BA6;
+    border: none;
     border-radius: 8px;
     font-family: inherit;
     font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
-    color: #1a1a1a;
-    margin-top: .75rem;
+    color: #ffffff;
+    margin-top: 1rem;
     transition: background .15s;
   }
-  .check-btn:hover { background: #f0f0f0; }
+  .check-btn:hover { background: #005f82; }
   .reset-btn {
     width: 100%;
-    padding: .4rem;
+    padding: .5rem;
     background: transparent;
     border: none;
     font-family: inherit;
     font-size: 12px;
     cursor: pointer;
-    color: #888;
-    margin-top: .2rem;
+    color: #718096;
+    margin-top: .4rem;
     text-decoration: underline;
   }
+  .reset-btn:hover { color: #4a5568; }
 
-  .progress-row { display: flex; gap: 8px; margin-bottom: .75rem; align-items: center; }
+  .progress-row { display: flex; gap: 8px; margin-bottom: 1rem; align-items: center; border-bottom: 1px solid #edf2f7; padding-bottom: 0.75rem; }
   .progress-dot {
-    width: 12px; height: 12px;
+    width: 10px; height: 10px;
     border-radius: 50%;
-    border: 1px solid #ccc;
-    background: #f0f0f0;
+    border: 1px solid #cbd5e0;
+    background: #edf2f7;
   }
-  .progress-dot.done   { background: #00796B; border-color: #00796B; }
+  .progress-dot.done   { background: #319795; border-color: #319795; }
   .progress-dot.active { background: #007BA6; border-color: #007BA6; }
-  .score-text { font-size: 12px; color: #888; margin-left: auto; }
+  .score-text { font-size: 12px; color: #718096; margin-left: auto; font-weight: 500; }
 
   .ref-btn {
     font-size: 11px;
@@ -198,90 +226,105 @@
     text-decoration: underline;
     font-family: inherit;
     display: block;
-    margin: .5rem 0 0;
+    margin: 1rem 0 0;
+    width: 100%;
+    text-align: left;
   }
-  .ref-box { display: none; margin-top: .5rem; font-size: 11px; line-height: 2; color: #1a1a1a; }
-  .ref-kw   { color: #C62828; font-weight: 700; font-family: 'Courier New', monospace; }
+  .ref-box { display: none; margin-top: .75rem; font-size: 11px; line-height: 2; color: #2d3748; padding-top: .5rem; border-top: 1px dashed #edf2f7; }
+  .ref-tag { font-size: 10px; color: #718096; font-weight: 600; display: inline-block; width: 100px; }
 
-  .congrats { text-align: center; padding: 1.5rem; display: none; }
+  .congrats { text-align: center; padding: 2rem 1rem; display: none; margin-top: 1.5rem; background: #e6fffa; border-radius: 12px; border: 1px solid #b2f5ea; }
   .congrats.show { display: block; }
-  .congrats h2 { font-size: 20px; font-weight: 500; margin-bottom: .5rem; color: #007BA6; }
-  .congrats p  { font-size: 14px; color: #555; line-height: 1.6; }
-  .congrats .tick { font-size: 44px; color: #00796B; }
+  .congrats h2 { font-size: 20px; font-weight: 600; margin-bottom: .5rem; color: #234e52; }
+  .congrats p  { font-size: 14px; color: #2c5282; line-height: 1.6; }
+  .congrats .tick { font-size: 48px; color: #319795; margin-bottom: 0.5rem; }
 
   @keyframes shake {
     0%,100% { transform: translateX(0); }
-    25%      { transform: translateX(-5px); }
-    75%      { transform: translateX(5px); }
+    25%      { transform: translateX(-6px); }
+    75%      { transform: translateX(6px); }
   }
 </style>
 </head>
 <body>
 <div class="activity" role="main">
-  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Flowchart drag and drop: match pseudocode steps to flowchart symbols</h2>
-  <h1>Flowcharts from pseudocode</h1>
-  <p class="subtitle">Each shape in the bank shows a line of the algorithm. Drag the shapes into the correct order.</p>
+  
+  <!-- Newly Added Rich Explanation Top Section -->
+  <div class="intro-card">
+    <h1>Converting Algorithms to Flowcharts</h1>
+    <p class="subtitle">Welcome to Week 32. Programmers write pseudocode to establish system logic without worrying about language syntax. However, to communicate that execution logic visually across cross-functional engineering teams, we convert those assignments into standardized ISO flowcharts.</p>
+    
+    <div class="concept-breakdown">
+      <div class="concept-item">
+        <span class="concept-itemstrong">Process Mapping:</span> Variables initialization and basic processing routines (<span style="font-family:monospace; font-weight:bold;">SET</span> operations) translate directly into standard square computation blocks.
+      </div>
+      <div class="concept-item">
+        <span class="concept-itemstrong">I/O Streams:</span> When data enters or leaves the system scope (<span style="font-family:monospace; font-weight:bold;">PRINT</span> or input queries), the path expands through asymmetrical input/output parallelograms.
+      </div>
+      <div class="concept-item">
+        <span class="concept-itemstrong">Encapsulation:</span> Every execution route must contain structural start and terminate bounds, mapping safely into isolated terminal ovals.
+      </div>
+    </div>
+  </div>
 
   <div class="pseudocode-box">
-    <div class="label">Algorithm — area of a rectangle</div>
-    <div class="code-line"><span class="ln">1 &nbsp;</span><span class="kw">SET</span> <span class="instr">length</span> = 8</div>
-    <div class="code-line"><span class="ln">2 &nbsp;</span><span class="kw">SET</span> <span class="instr">width</span> = 5</div>
-    <div class="code-line"><span class="ln">3 &nbsp;</span><span class="kw">SET</span> <span class="instr">area</span> = length * width</div>
-    <div class="code-line"><span class="ln">4 &nbsp;</span><span class="kw">PRINT</span> <span class="instr">area</span></div>
+    <div class="label">Algorithm Target — Area of a Rectangle</div>
+    <div class="code-line"><span class="ln">1</span><span class="kw">SET</span> <span class="instr">length</span> = 8</div>
+    <div class="code-line"><span class="ln">2</span><span class="kw">SET</span> <span class="instr">width</span> = 5</div>
+    <div class="code-line"><span class="ln">3</span><span class="kw">SET</span> <span class="instr">area</span> = length * width</div>
+    <div class="code-line"><span class="ln">4</span><span class="kw">PRINT</span> <span class="instr">area</span></div>
   </div>
 
   <div id="feedback" class="feedback-bar info" role="alert" aria-live="polite"></div>
 
   <div class="layout">
     <div class="palette-panel" id="palette" aria-label="Shape palette">
-      <h2>Shape bank</h2>
+      <h2>Shape Bank</h2>
       <div id="shapes-container"></div>
-      <button class="ref-btn" onclick="toggleRef()">Shape reference guide</button>
+      <button class="ref-btn" onclick="toggleRef()"><i class="ti ti-help-circle"></i> Shape Reference Guide</button>
       <div class="ref-box" id="ref-box">
-        <b style="font-size:10px;color:#888">OVAL</b> — Start / End<br>
-        <b style="font-size:10px;color:#888">RECTANGLE</b> — Process (<span class="ref-kw">SET</span>)<br>
-        <b style="font-size:10px;color:#888">PARALLELOGRAM</b> — Output (<span class="ref-kw">PRINT</span>)<br>
-        <b style="font-size:10px;color:#888">DIAMOND</b> — Decision (IF)
+        <div><span class="ref-tag">OVAL</span> Start / End</div>
+        <div><span class="ref-tag">RECTANGLE</span> Process (SET)</div>
+        <div><span class="ref-tag">PARALLELOGRAM</span> Output (PRINT)</div>
+        <div><span class="ref-tag">DIAMOND</span> Decision (IF)</div>
       </div>
     </div>
 
     <div class="canvas-panel">
-      <h2>Your flowchart — drag shapes here in order</h2>
+      <h2>Your Flowchart Execution Pipeline</h2>
       <div class="progress-row" id="progress-row"></div>
       <div class="drop-zones" id="drop-zones"></div>
-      <button class="check-btn" id="check-btn" onclick="checkAll()">&#10003; Check my flowchart</button>
-      <button class="reset-btn" onclick="resetAll()">Start again</button>
+      <button class="check-btn" id="check-btn" onclick="checkAll()"><i class="ti ti-checkbox"></i> Verify Target Logic</button>
+      <button class="reset-btn" onclick="resetAll()">Reset Workspace</button>
     </div>
   </div>
 
   <div class="congrats" id="congrats">
-    <div class="tick">&#10003;</div>
-    <h2>Well done!</h2>
-    <p>Your flowchart is correct.<br>
-    Every <span style="color:#C62828;font-family:'Courier New',monospace;font-weight:700">SET</span> is a process box,
-    <span style="color:#C62828;font-family:'Courier New',monospace;font-weight:700">PRINT</span> is an input/output shape,<br>
-    and all algorithms start and end with an oval.</p>
+    <div class="tick"><i class="ti ti-circle-check"></i></div>
+    <h2>Pipeline Validation Successful!</h2>
+    <p>Your flowchart structural logic accurately matches the pseudocode schema.<br> 
+    Data processing states map correctly to standard blocks, streaming outputs align to I/O boundaries, and operational nodes start/end inside terminal blocks.</p>
   </div>
 </div>
 
 <script>
 const ZONES = [
-  { id:'z0', correct:'start',    hint:'Every flowchart has this as its very first shape.' },
-  { id:'z1', correct:'p1',       hint:'Line 1 — SET length = 8 stores a value. That is a process.' },
-  { id:'z2', correct:'p2',       hint:'Line 2 — SET width = 5 also stores a value.' },
-  { id:'z3', correct:'p3',       hint:'Line 3 — SET area = length * width is a calculation.' },
-  { id:'z4', correct:'io',       hint:'Line 4 — PRINT shows a result on screen. That is output.' },
-  { id:'z5', correct:'end',      hint:'Every flowchart must close with this shape too.' },
+  { id:'z0', correct:'start',   hint:'Every compilation thread demands a terminal start symbol.' },
+  { id:'z1', correct:'p1',       hint:'Line 1 memory allocation (SET length = 8) maps to a processing block.' },
+  { id:'z2', correct:'p2',       hint:'Line 2 data mutation requires a sequential process element.' },
+  { id:'z3', correct:'p3',       hint:'Line 3 arithmetic execution (length * width) is a computed process.' },
+  { id:'z4', correct:'io',       hint:'Line 4 output stream injection requires an asymmetric I/O container.' },
+  { id:'z5', correct:'end',      hint:'Pipelines must hit a logical end state to free hardware space.' },
 ];
 
 const SHAPES = [
-  { type:'start',    lines:['START'],                      shape:'oval',    fill:'#007BA6', stroke:'#005f82', text:'#ffffff', kw:null },
-  { type:'p1',       lines:['SET length = 8'],             shape:'rect',    fill:'#E8F5F8', stroke:'#007BA6', text:'#005f82', kw:'SET' },
-  { type:'p2',       lines:['SET width = 5'],              shape:'rect',    fill:'#E8F5F8', stroke:'#007BA6', text:'#005f82', kw:'SET' },
-  { type:'p3',       lines:['SET area =','length * width'],shape:'rect',    fill:'#E8F5F8', stroke:'#007BA6', text:'#005f82', kw:'SET' },
-  { type:'io',       lines:['PRINT area'],                 shape:'para',    fill:'#E8F4F3', stroke:'#00796B', text:'#00574d', kw:'PRINT' },
+  { type:'start',    lines:['START'],                shape:'oval',    fill:'#007BA6', stroke:'#005f82', text:'#ffffff', kw:null },
+  { type:'p1',       lines:['SET length = 8'],              shape:'rect',    fill:'#F7FAFC', stroke:'#007BA6', text:'#005f82', kw:'SET' },
+  { type:'p2',       lines:['SET width = 5'],               shape:'rect',    fill:'#F7FAFC', stroke:'#007BA6', text:'#005f82', kw:'SET' },
+  { type:'p3',       lines:['SET area =','length * width'],shape:'rect',    fill:'#F7FAFC', stroke:'#007BA6', text:'#005f82', kw:'SET' },
+  { type:'io',       lines:['PRINT area'],                  shape:'para',    fill:'#E6FFFA', stroke:'#319795', text:'#234e52', kw:'PRINT' },
   { type:'end',      lines:['END'],                        shape:'oval',    fill:'#007BA6', stroke:'#005f82', text:'#ffffff', kw:null },
-  { type:'decision', lines:['IF condition'],               shape:'diamond', fill:'#FFF3F3', stroke:'#C62828', text:'#8b1c1c', kw:'IF' },
+  { type:'decision', lines:['IF condition'],               shape:'diamond', fill:'#FFF5F5', stroke:'#E53E3E', text:'#742a2a', kw:'IF' },
 ];
 
 const state = { placed:{}, hintsShown:{} };
@@ -294,24 +337,24 @@ function makeSVG(shapeObj, w, h, fontSize) {
   if (shape === 'oval') {
     bg = `<rect x="2" y="2" width="${w-4}" height="${h-4}" rx="${(h-4)/2}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
   } else if (shape === 'rect') {
-    bg = `<rect x="2" y="2" width="${w-4}" height="${h-4}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+    bg = `<rect x="2" y="2" width="${w-4}" height="${h-4}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
   } else if (shape === 'para') {
-    const sl = 12;
+    const sl = 14;
     bg = `<polygon points="${2+sl},2 ${w-2},2 ${w-2-sl},${h-2} 2,${h-2}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
   } else if (shape === 'diamond') {
     const mx = w/2, my = h/2;
     bg = `<polygon points="${mx},2 ${w-2},${my} ${mx},${h-2} 2,${my}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
   }
-  const lineH = fs + 4;
+  const lineH = fs + 5;
   const totalH = lines.length * lineH;
-  const startY = h/2 - totalH/2 + fs;
+  const startY = h/2 - totalH/2 + fs - 1;
   const textEls = lines.map((line, i) => {
     const y = startY + i * lineH;
     if (!kw || !line.startsWith(kw)) {
-      return `<text x="${w/2}" y="${y}" text-anchor="middle" font-size="${fs}" fill="${text}" font-family="'Courier New',monospace" font-weight="500">${line}</text>`;
+      return `<text x="${w/2}" y="${y}" text-anchor="middle" font-size="${fs}" fill="${text}" font-family="'Courier New',monospace" font-weight="600">${line}</text>`;
     }
     const rest = line.slice(kw.length);
-    return `<text x="${w/2}" y="${y}" text-anchor="middle" font-size="${fs}" font-family="'Courier New',monospace" font-weight="500"><tspan fill="#C62828" font-weight="700">${kw}</tspan><tspan fill="${text}">${rest}</tspan></text>`;
+    return `<text x="${w/2}" y="${y}" text-anchor="middle" font-size="${fs}" font-family="'Courier New',monospace" font-weight="600"><tspan fill="#E53E3E" font-weight="700">${kw}</tspan><tspan fill="${text}">${rest}</tspan></text>`;
   }).join('');
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${bg}${textEls}</svg>`;
 }
@@ -328,8 +371,8 @@ function buildPalette() {
     div.setAttribute('data-type', s.type);
     div.setAttribute('role', 'button');
     div.setAttribute('tabindex', '0');
-    div.setAttribute('aria-label', 'Drag: ' + s.lines.join(' '));
-    div.innerHTML = makeSVG(s, 162, 54, 10);
+    div.setAttribute('aria-label', 'Drag shape text contents: ' + s.lines.join(' '));
+    div.innerHTML = makeSVG(s, 190, 56, 11);
     div.addEventListener('dragstart', e => { dragType = s.type; div.classList.add('dragging'); e.dataTransfer.effectAllowed = 'copy'; });
     div.addEventListener('dragend', () => div.classList.remove('dragging'));
     c.appendChild(div);
@@ -348,21 +391,21 @@ function buildZones() {
     zone.className = 'drop-zone' + (state.placed[z.id] ? ' filled' : '');
     zone.id = z.id;
     zone.setAttribute('role', 'region');
-    zone.setAttribute('aria-label', 'Slot ' + (i + 1));
+    zone.setAttribute('aria-label', 'Flowchart node sequence slot position ' + (i + 1));
     if (state.placed[z.id]) {
       const s = SHAPES.find(x => x.type === state.placed[z.id]);
-      zone.innerHTML = makeSVG(s, 212, 62, 11);
+      zone.innerHTML = makeSVG(s, 236, 68, 12);
     } else {
       const inner = document.createElement('div');
       inner.className = 'zone-inner';
-      inner.innerHTML = `<span class="zone-label">Slot ${i+1}</span><button class="hint-btn" onclick="showHint('${z.id}')">Show hint</button>` +
+      inner.innerHTML = `<span class="zone-label">Pipeline Node Slot ${i+1}</span><button class="hint-btn" onclick="showHint('${z.id}')">Inspect logic parameters</button>` +
         (state.hintsShown[z.id] ? `<div class="hint-box">${z.hint}</div>` : '');
       zone.appendChild(inner);
       zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('over'); });
       zone.addEventListener('dragleave', () => zone.classList.remove('over'));
       zone.addEventListener('drop', e => {
         e.preventDefault(); zone.classList.remove('over');
-        if (dragType) { state.placed[z.id] = dragType; dragType = null; buildPalette(); buildZones(); showFeedback('info', 'Shape placed! Fill all 6 slots then press "Check my flowchart".'); }
+        if (dragType) { state.placed[z.id] = dragType; dragType = null; buildPalette(); buildZones(); showFeedback('info', 'Node target successfully linked. Complete remaining nodes then verify.'); }
       });
     }
     container.appendChild(zone);
@@ -381,12 +424,12 @@ function updateProgress() {
     const cls = state.placed[ZONES[i].id] ? 'done' : (i === placed ? 'active' : '');
     dots += `<div class="progress-dot ${cls}" title="Slot ${i+1}"></div>`;
   }
-  row.innerHTML = dots + `<span class="score-text">${placed} / ${ZONES.length} placed</span>`;
+  row.innerHTML = dots + `<span class="score-text">${placed} / ${ZONES.length} nodes bound</span>`;
 }
 
 function checkAll() {
   const placed = Object.keys(state.placed).length;
-  if (placed < ZONES.length) { showFeedback('error', `${ZONES.length - placed} slot${ZONES.length - placed > 1 ? 's are' : ' is'} still empty — drag a shape into every slot first.`); return; }
+  if (placed < ZONES.length) { showFeedback('error', `Execution compilation exception: ${ZONES.length - placed} layout slots require linked node modules.`); return; }
   let wrong = 0, firstHint = '';
   ZONES.forEach(z => {
     const el = document.getElementById(z.id);
@@ -394,12 +437,12 @@ function checkAll() {
     else { el.classList.remove('correct'); el.classList.add('wrong'); wrong++; if (!firstHint) firstHint = z.hint; }
   });
   if (wrong === 0) {
-    showFeedback('success', 'All correct! Your flowchart matches the algorithm perfectly.');
+    showFeedback('success', 'Runtime compilation success. Visual tree perfectly matches execution properties.');
     document.getElementById('congrats').classList.add('show');
     document.getElementById('check-btn').style.display = 'none';
   } else {
-    showFeedback('error', `${wrong} shape${wrong > 1 ? 's are' : ' is'} in the wrong slot. Hint: ${firstHint}`);
-    setTimeout(() => { ZONES.forEach(z => { const el = document.getElementById(z.id); if (el) { el.classList.remove('wrong', 'correct'); } }); }, 2200);
+    showFeedback('error', `Logic evaluation mismatch: ${wrong} operational components misplaced. Debug Hint: ${firstHint}`);
+    setTimeout(() => { ZONES.forEach(z => { const el = document.getElementById(z.id); if (el) { el.classList.remove('wrong', 'correct'); } }); }, 2500);
   }
 }
 
