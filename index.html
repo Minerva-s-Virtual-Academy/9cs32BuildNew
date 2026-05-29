@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flowcharts from pseudocode</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f5f5;
+    color: #1a1a1a;
+    min-height: 100vh;
+    padding: 1.5rem 1rem;
+  }
+  .activity { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 500; color: #007BA6; margin-bottom: 0.25rem; }
+  .subtitle { font-size: 14px; color: #555; margin-bottom: 1.25rem; }
+
+  .pseudocode-box {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 14px;
+    line-height: 2.1;
+  }
+  .pseudocode-box .label {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 11px;
+    color: #888;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: .5rem;
+  }
+  .code-line { color: #e8e8e8; }
+  .kw  { color: #C62828; font-weight: 700; }
+  .ln  { color: #555; }
+  .instr { color: #00796B; font-weight: 500; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 600px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .palette-panel {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 1rem;
+  }
+  .palette-panel h2 {
+    font-size: 13px;
+    font-weight: 500;
+    color: #007BA6;
+    margin-bottom: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  .shape-item {
+    margin-bottom: .6rem;
+    cursor: grab;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .shape-item:active { cursor: grabbing; }
+  .shape-item.dragging { opacity: .35; }
+
+  .canvas-panel {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 1rem;
+    min-height: 540px;
+  }
+  .canvas-panel h2 {
+    font-size: 13px;
+    font-weight: 500;
+    color: #007BA6;
+    margin-bottom: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+
+  .drop-zones { display: flex; flex-direction: column; align-items: center; }
+  .drop-zone {
+    width: 220px;
+    height: 68px;
+    border: 2px dashed #aaa;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color .2s, background .2s;
+    flex-shrink: 0;
+  }
+  .drop-zone.over    { border-color: #007BA6; background: rgba(0,123,166,.08); }
+  .drop-zone.correct { border-color: #00796B; background: rgba(0,121,107,.06); border-style: solid; }
+  .drop-zone.wrong   { border-color: #C62828; background: rgba(198,40,40,.06); border-style: solid; animation: shake .3s; }
+  .drop-zone.filled  { border-style: solid; border-color: #ddd; }
+
+  .zone-inner { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .zone-label { font-size: 11px; color: #888; }
+
+  .connector       { width: 2px; height: 20px; background: #007BA6; margin: 0 auto; opacity: .4; flex-shrink: 0; }
+  .connector-arrow { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #007BA6; margin: 0 auto; opacity: .4; flex-shrink: 0; }
+
+  .hint-btn {
+    font-size: 11px;
+    color: #007BA6;
+    cursor: pointer;
+    background: none;
+    border: none;
+    text-decoration: underline;
+    font-family: inherit;
+    padding: 0;
+  }
+  .hint-box {
+    background: rgba(0,123,166,.08);
+    border: 1px solid rgba(0,123,166,.3);
+    border-radius: 6px;
+    padding: .4rem .6rem;
+    font-size: 11px;
+    color: #1a1a1a;
+    margin-top: .25rem;
+    line-height: 1.5;
+    max-width: 180px;
+    text-align: center;
+  }
+
+  .feedback-bar {
+    border-radius: 8px;
+    padding: .65rem 1rem;
+    font-size: 13px;
+    margin-bottom: .75rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback-bar.show    { display: block; }
+  .feedback-bar.success { background: rgba(0,121,107,.1);  border: 1px solid rgba(0,121,107,.4);  color: #00574d; }
+  .feedback-bar.error   { background: rgba(198,40,40,.08); border: 1px solid rgba(198,40,40,.3);  color: #8b1c1c; }
+  .feedback-bar.info    { background: rgba(0,123,166,.08); border: 1px solid rgba(0,123,166,.3);  color: #005f82; }
+
+  .check-btn {
+    width: 100%;
+    padding: .6rem;
+    background: transparent;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    color: #1a1a1a;
+    margin-top: .75rem;
+    transition: background .15s;
+  }
+  .check-btn:hover { background: #f0f0f0; }
+  .reset-btn {
+    width: 100%;
+    padding: .4rem;
+    background: transparent;
+    border: none;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    color: #888;
+    margin-top: .2rem;
+    text-decoration: underline;
+  }
+
+  .progress-row { display: flex; gap: 8px; margin-bottom: .75rem; align-items: center; }
+  .progress-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 1px solid #ccc;
+    background: #f0f0f0;
+  }
+  .progress-dot.done   { background: #00796B; border-color: #00796B; }
+  .progress-dot.active { background: #007BA6; border-color: #007BA6; }
+  .score-text { font-size: 12px; color: #888; margin-left: auto; }
+
+  .ref-btn {
+    font-size: 11px;
+    color: #007BA6;
+    cursor: pointer;
+    background: none;
+    border: none;
+    text-decoration: underline;
+    font-family: inherit;
+    display: block;
+    margin: .5rem 0 0;
+  }
+  .ref-box { display: none; margin-top: .5rem; font-size: 11px; line-height: 2; color: #1a1a1a; }
+  .ref-kw   { color: #C62828; font-weight: 700; font-family: 'Courier New', monospace; }
+
+  .congrats { text-align: center; padding: 1.5rem; display: none; }
+  .congrats.show { display: block; }
+  .congrats h2 { font-size: 20px; font-weight: 500; margin-bottom: .5rem; color: #007BA6; }
+  .congrats p  { font-size: 14px; color: #555; line-height: 1.6; }
+  .congrats .tick { font-size: 44px; color: #00796B; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25%      { transform: translateX(-5px); }
+    75%      { transform: translateX(5px); }
+  }
+</style>
+</head>
+<body>
+<div class="activity" role="main">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Flowchart drag and drop: match pseudocode steps to flowchart symbols</h2>
+  <h1>Flowcharts from pseudocode</h1>
+  <p class="subtitle">Each shape in the bank shows a line of the algorithm. Drag the shapes into the correct order.</p>
+
+  <div class="pseudocode-box">
+    <div class="label">Algorithm — area of a rectangle</div>
+    <div class="code-line"><span class="ln">1 &nbsp;</span><span class="kw">SET</span> <span class="instr">length</span> = 8</div>
+    <div class="code-line"><span class="ln">2 &nbsp;</span><span class="kw">SET</span> <span class="instr">width</span> = 5</div>
+    <div class="code-line"><span class="ln">3 &nbsp;</span><span class="kw">SET</span> <span class="instr">area</span> = length * width</div>
+    <div class="code-line"><span class="ln">4 &nbsp;</span><span class="kw">PRINT</span> <span class="instr">area</span></div>
+  </div>
+
+  <div id="feedback" class="feedback-bar info" role="alert" aria-live="polite"></div>
+
+  <div class="layout">
+    <div class="palette-panel" id="palette" aria-label="Shape palette">
+      <h2>Shape bank</h2>
+      <div id="shapes-container"></div>
+      <button class="ref-btn" onclick="toggleRef()">Shape reference guide</button>
+      <div class="ref-box" id="ref-box">
+        <b style="font-size:10px;color:#888">OVAL</b> — Start / End<br>
+        <b style="font-size:10px;color:#888">RECTANGLE</b> — Process (<span class="ref-kw">SET</span>)<br>
+        <b style="font-size:10px;color:#888">PARALLELOGRAM</b> — Output (<span class="ref-kw">PRINT</span>)<br>
+        <b style="font-size:10px;color:#888">DIAMOND</b> — Decision (IF)
+      </div>
+    </div>
+
+    <div class="canvas-panel">
+      <h2>Your flowchart — drag shapes here in order</h2>
+      <div class="progress-row" id="progress-row"></div>
+      <div class="drop-zones" id="drop-zones"></div>
+      <button class="check-btn" id="check-btn" onclick="checkAll()">&#10003; Check my flowchart</button>
+      <button class="reset-btn" onclick="resetAll()">Start again</button>
+    </div>
+  </div>
+
+  <div class="congrats" id="congrats">
+    <div class="tick">&#10003;</div>
+    <h2>Well done!</h2>
+    <p>Your flowchart is correct.<br>
+    Every <span style="color:#C62828;font-family:'Courier New',monospace;font-weight:700">SET</span> is a process box,
+    <span style="color:#C62828;font-family:'Courier New',monospace;font-weight:700">PRINT</span> is an input/output shape,<br>
+    and all algorithms start and end with an oval.</p>
+  </div>
+</div>
+
+<script>
+const ZONES = [
+  { id:'z0', correct:'start',    hint:'Every flowchart has this as its very first shape.' },
+  { id:'z1', correct:'p1',       hint:'Line 1 — SET length = 8 stores a value. That is a process.' },
+  { id:'z2', correct:'p2',       hint:'Line 2 — SET width = 5 also stores a value.' },
+  { id:'z3', correct:'p3',       hint:'Line 3 — SET area = length * width is a calculation.' },
+  { id:'z4', correct:'io',       hint:'Line 4 — PRINT shows a result on screen. That is output.' },
+  { id:'z5', correct:'end',      hint:'Every flowchart must close with this shape too.' },
+];
+
+const SHAPES = [
+  { type:'start',    lines:['START'],                      shape:'oval',    fill:'#007BA6', stroke:'#005f82', text:'#ffffff', kw:null },
+  { type:'p1',       lines:['SET length = 8'],             shape:'rect',    fill:'#E8F5F8', stroke:'#007BA6', text:'#005f82', kw:'SET' },
+  { type:'p2',       lines:['SET width = 5'],              shape:'rect',    fill:'#E8F5F8', stroke:'#007BA6', text:'#005f82', kw:'SET' },
+  { type:'p3',       lines:['SET area =','length * width'],shape:'rect',    fill:'#E8F5F8', stroke:'#007BA6', text:'#005f82', kw:'SET' },
+  { type:'io',       lines:['PRINT area'],                 shape:'para',    fill:'#E8F4F3', stroke:'#00796B', text:'#00574d', kw:'PRINT' },
+  { type:'end',      lines:['END'],                        shape:'oval',    fill:'#007BA6', stroke:'#005f82', text:'#ffffff', kw:null },
+  { type:'decision', lines:['IF condition'],               shape:'diamond', fill:'#FFF3F3', stroke:'#C62828', text:'#8b1c1c', kw:'IF' },
+];
+
+const state = { placed:{}, hintsShown:{} };
+let dragType = null;
+
+function makeSVG(shapeObj, w, h, fontSize) {
+  const { shape, fill, stroke, text, lines, kw } = shapeObj;
+  const fs = fontSize || 11;
+  let bg = '';
+  if (shape === 'oval') {
+    bg = `<rect x="2" y="2" width="${w-4}" height="${h-4}" rx="${(h-4)/2}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+  } else if (shape === 'rect') {
+    bg = `<rect x="2" y="2" width="${w-4}" height="${h-4}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+  } else if (shape === 'para') {
+    const sl = 12;
+    bg = `<polygon points="${2+sl},2 ${w-2},2 ${w-2-sl},${h-2} 2,${h-2}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+  } else if (shape === 'diamond') {
+    const mx = w/2, my = h/2;
+    bg = `<polygon points="${mx},2 ${w-2},${my} ${mx},${h-2} 2,${my}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+  }
+  const lineH = fs + 4;
+  const totalH = lines.length * lineH;
+  const startY = h/2 - totalH/2 + fs;
+  const textEls = lines.map((line, i) => {
+    const y = startY + i * lineH;
+    if (!kw || !line.startsWith(kw)) {
+      return `<text x="${w/2}" y="${y}" text-anchor="middle" font-size="${fs}" fill="${text}" font-family="'Courier New',monospace" font-weight="500">${line}</text>`;
+    }
+    const rest = line.slice(kw.length);
+    return `<text x="${w/2}" y="${y}" text-anchor="middle" font-size="${fs}" font-family="'Courier New',monospace" font-weight="500"><tspan fill="#C62828" font-weight="700">${kw}</tspan><tspan fill="${text}">${rest}</tspan></text>`;
+  }).join('');
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${bg}${textEls}</svg>`;
+}
+
+function buildPalette() {
+  const c = document.getElementById('shapes-container');
+  c.innerHTML = '';
+  const used = Object.values(state.placed);
+  SHAPES.forEach(s => {
+    if (used.includes(s.type)) return;
+    const div = document.createElement('div');
+    div.className = 'shape-item';
+    div.draggable = true;
+    div.setAttribute('data-type', s.type);
+    div.setAttribute('role', 'button');
+    div.setAttribute('tabindex', '0');
+    div.setAttribute('aria-label', 'Drag: ' + s.lines.join(' '));
+    div.innerHTML = makeSVG(s, 162, 54, 10);
+    div.addEventListener('dragstart', e => { dragType = s.type; div.classList.add('dragging'); e.dataTransfer.effectAllowed = 'copy'; });
+    div.addEventListener('dragend', () => div.classList.remove('dragging'));
+    c.appendChild(div);
+  });
+}
+
+function buildZones() {
+  const container = document.getElementById('drop-zones');
+  container.innerHTML = '';
+  ZONES.forEach((z, i) => {
+    if (i > 0) {
+      const line = document.createElement('div'); line.className = 'connector'; container.appendChild(line);
+      const arr  = document.createElement('div'); arr.className  = 'connector-arrow'; container.appendChild(arr);
+    }
+    const zone = document.createElement('div');
+    zone.className = 'drop-zone' + (state.placed[z.id] ? ' filled' : '');
+    zone.id = z.id;
+    zone.setAttribute('role', 'region');
+    zone.setAttribute('aria-label', 'Slot ' + (i + 1));
+    if (state.placed[z.id]) {
+      const s = SHAPES.find(x => x.type === state.placed[z.id]);
+      zone.innerHTML = makeSVG(s, 212, 62, 11);
+    } else {
+      const inner = document.createElement('div');
+      inner.className = 'zone-inner';
+      inner.innerHTML = `<span class="zone-label">Slot ${i+1}</span><button class="hint-btn" onclick="showHint('${z.id}')">Show hint</button>` +
+        (state.hintsShown[z.id] ? `<div class="hint-box">${z.hint}</div>` : '');
+      zone.appendChild(inner);
+      zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault(); zone.classList.remove('over');
+        if (dragType) { state.placed[z.id] = dragType; dragType = null; buildPalette(); buildZones(); showFeedback('info', 'Shape placed! Fill all 6 slots then press "Check my flowchart".'); }
+      });
+    }
+    container.appendChild(zone);
+  });
+  updateProgress();
+}
+
+function showHint(zid) { state.hintsShown[zid] = true; buildZones(); }
+function toggleRef() { const el = document.getElementById('ref-box'); el.style.display = el.style.display === 'block' ? 'none' : 'block'; }
+
+function updateProgress() {
+  const placed = Object.keys(state.placed).length;
+  const row = document.getElementById('progress-row');
+  let dots = '';
+  for (let i = 0; i < ZONES.length; i++) {
+    const cls = state.placed[ZONES[i].id] ? 'done' : (i === placed ? 'active' : '');
+    dots += `<div class="progress-dot ${cls}" title="Slot ${i+1}"></div>`;
+  }
+  row.innerHTML = dots + `<span class="score-text">${placed} / ${ZONES.length} placed</span>`;
+}
+
+function checkAll() {
+  const placed = Object.keys(state.placed).length;
+  if (placed < ZONES.length) { showFeedback('error', `${ZONES.length - placed} slot${ZONES.length - placed > 1 ? 's are' : ' is'} still empty — drag a shape into every slot first.`); return; }
+  let wrong = 0, firstHint = '';
+  ZONES.forEach(z => {
+    const el = document.getElementById(z.id);
+    if (state.placed[z.id] === z.correct) { el.classList.remove('wrong'); el.classList.add('correct'); }
+    else { el.classList.remove('correct'); el.classList.add('wrong'); wrong++; if (!firstHint) firstHint = z.hint; }
+  });
+  if (wrong === 0) {
+    showFeedback('success', 'All correct! Your flowchart matches the algorithm perfectly.');
+    document.getElementById('congrats').classList.add('show');
+    document.getElementById('check-btn').style.display = 'none';
+  } else {
+    showFeedback('error', `${wrong} shape${wrong > 1 ? 's are' : ' is'} in the wrong slot. Hint: ${firstHint}`);
+    setTimeout(() => { ZONES.forEach(z => { const el = document.getElementById(z.id); if (el) { el.classList.remove('wrong', 'correct'); } }); }, 2200);
+  }
+}
+
+function showFeedback(type, msg) { const el = document.getElementById('feedback'); el.className = `feedback-bar show ${type}`; el.textContent = msg; }
+
+function resetAll() {
+  state.placed = {}; state.hintsShown = {};
+  document.getElementById('congrats').classList.remove('show');
+  document.getElementById('check-btn').style.display = '';
+  document.getElementById('feedback').className = 'feedback-bar';
+  buildPalette(); buildZones();
+}
+
+buildPalette();
+buildZones();
+</script>
+</body>
+</html>
